@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Para Laura 🎵</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      background: linear-gradient(135deg, #1a0826 0%, #2d1145 40%, #1a0826 100%);
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas#stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.05);
+      border: 0.5px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      max-width: 360px;
+      width: 90%;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 1;
+    }
+
+    .music-icon {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, #c084fc, #818cf8);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.5rem;
+      font-size: 32px;
+      animation: pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(192,132,252,0.4); }
+      50%       { box-shadow: 0 0 40px rgba(192,132,252,0.7); }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: #f5f0ff;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      font-weight: 300;
+    }
+
+    #lockScreen { display: block; }
+    #musicScreen { display: none; }
+
+    .pw-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(255,255,255,0.08);
+      border: 0.5px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      color: #f5f0ff;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      text-align: center;
+      letter-spacing: 2px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 0.75rem;
+    }
+    .pw-input::placeholder { color: rgba(255,255,255,0.3); letter-spacing: 1px; }
+    .pw-input:focus { border-color: #c084fc; background: rgba(192,132,252,0.1); }
+
+    .error-msg {
+      font-size: 12px;
+      color: #f87171;
+      margin-bottom: 0.8rem;
+      min-height: 16px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .error-msg.show { opacity: 1; }
+
+    .btn-enter {
+      width: 100%;
+      padding: 0.85rem;
+      background: linear-gradient(135deg, #c084fc, #818cf8);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .btn-enter:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-enter:active { transform: scale(0.98); }
+
+    .hint {
+      margin-top: 1.2rem;
+      font-size: 12px;
+      color: rgba(255,255,255,0.25);
+      font-style: italic;
+    }
+
+    .welcome-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-style: italic;
+      color: #c084fc;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    .music-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: #f5f0ff;
+      margin-bottom: 0.3rem;
+    }
+
+    .music-content p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 1.5rem;
+    }
+
+    audio {
+      width: 100%;
+      margin-bottom: 1rem;
+      border-radius: 50px;
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: rgba(255,255,255,0.2);
+      margin-top: 0.5rem;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="card">
+  <div class="music-icon">🎵</div>
+  <h1>Para Laura</h1>
+  <p class="subtitle">Solo para ti</p>
+
+  <!-- PANTALLA DE CONTRASEÑA -->
+  <div id="lockScreen">
+    <input
+      class="pw-input"
+      id="pwInput"
+      type="text"
+      placeholder="escribe tu nombre..."
+      autocomplete="off"
+    />
+    <div class="error-msg" id="errorMsg">Ese no es tu nombre 💜</div>
+    <button class="btn-enter" onclick="checkPassword()">Entrar →</button>
+    <p class="hint">Pista: es tu nombre 🎶</p>
+  </div>
+
+  <!-- PANTALLA DE MÚSICA -->
+  <div id="musicScreen">
+    <div class="music-content fade-in">
+      <span class="welcome-name">¡Hola, Laura!</span>
+      <h2>Tu música te espera</h2>
+      <p>Preparada especialmente para ti 🌙</p>
+      <audio controls autoplay>
+        <source src="Laura.mp3" type="audio/mpeg" />
+        Tu navegador no soporta audio.
+      </audio>
+      <p class="footer-note">con cariño ✨</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Estrellas animadas
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for (let i = 0; i < 120; i++) {
+    stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.2 + 0.3,
+      a: Math.random(),
+      speed: 0.003 + Math.random() * 0.007,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function drawStars(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      const alpha = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+  requestAnimationFrame(drawStars);
+
+  // Contraseña
+  const ACCEPTED = ['laura', 'Laura', 'LAURA'];
+
+  function checkPassword() {
+    const val = document.getElementById('pwInput').value.trim();
+    const err = document.getElementById('errorMsg');
+    if (ACCEPTED.includes(val)) {
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('musicScreen').style.display = 'block';
+      err.classList.remove('show');
+    } else {
+      err.classList.add('show');
+      document.getElementById('pwInput').value = '';
+      document.getElementById('pwInput').focus();
+    }
+  }
+
+  document.getElementById('pwInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkPassword();
+  });
+</script>
+</body>
+</html>
